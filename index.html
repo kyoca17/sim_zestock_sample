@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LEBEN ZESTOCK 投資家ポータル — デモ</title>
+<meta name="description" content="レーベンゼストック顧客マイページのプロトタイプ。AI分析による組み替えシミュレーション機能のデモ画面です。">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F7F6F2}
+body{font-family:'Hiragino Mincho ProN','Yu Mincho',serif;color:#1A1A1A;line-height:1.6;font-size:14px}
+.container{max-width:1100px;margin:0 auto;background:#F7F6F2;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,0.04)}
+
+/* Demo banner */
+.demo-banner{background:#8B7355;color:#fff;padding:8px 1.5rem;font-size:11px;letter-spacing:2px;text-align:center;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+/* ── Top nav ── */
+.nav{background:#fff;border-bottom:1px solid #E5E2D9;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+.nav-brand{display:flex;align-items:center;gap:14px}
+.nav-logo{font-size:13px;letter-spacing:3px;color:#0A2540;font-weight:500;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.nav-sub{font-size:10px;letter-spacing:2px;color:#888;font-family:'Hiragino Sans','Yu Gothic',sans-serif;padding-left:14px;border-left:1px solid #E5E2D9}
+.nav-user{display:flex;align-items:center;gap:14px;font-size:11px;color:#666;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.nav-user .avatar{width:32px;height:32px;border-radius:50%;background:#0A2540;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,#0A2540 0%,#1F4068 100%);color:#fff;padding:3rem 2rem 2.5rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,0.04) 0%,transparent 70%)}
+.hero-label{font-size:10px;letter-spacing:4px;color:#A8C5E6;margin-bottom:14px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.hero-title{font-size:26px;line-height:1.5;font-weight:300;margin-bottom:1rem;letter-spacing:1px}
+.hero-title em{font-style:normal;color:#9DC0E8;font-weight:400}
+.hero-sub{font-size:12px;color:#C5D5E8;line-height:1.9;max-width:520px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+/* ── Section ── */
+.section{padding:2.5rem 2rem 2rem}
+.section-bg{background:#fff;border-top:1px solid #E5E2D9;border-bottom:1px solid #E5E2D9}
+.section-head{margin-bottom:1.75rem;text-align:center}
+.section-eyebrow{font-size:10px;letter-spacing:4px;color:#8B7355;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-bottom:6px}
+.section-title{font-size:22px;font-weight:300;color:#0A2540;letter-spacing:2px;line-height:1.4}
+.section-title em{font-style:italic;font-size:14px;color:#8B7355;letter-spacing:3px;margin-right:10px;font-family:Georgia,serif}
+.section-line{width:30px;height:1px;background:#8B7355;margin:14px auto 0}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #E5E2D9;background:#fff}
+.kpi{padding:1.25rem 1rem;border-right:1px solid #E5E2D9;text-align:center}
+.kpi:last-child{border-right:none}
+.kpi-label{font-size:10px;letter-spacing:2px;color:#8B7355;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-bottom:10px}
+.kpi-value{font-size:32px;font-weight:300;color:#0A2540;line-height:1;letter-spacing:1px}
+.kpi-value .unit{font-size:13px;color:#666;margin-left:3px}
+.kpi-delta{font-size:10px;color:#8B7355;margin-top:8px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:1px}
+.kpi-delta.pos{color:#5B7A4A}.kpi-delta.warn{color:#B8860B}.kpi-delta.neg{color:#9B3A3A}
+
+/* ── Two-col ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#E5E2D9;border:1px solid #E5E2D9}
+.col-card{background:#fff;padding:1.5rem}
+.col-title{font-size:13px;letter-spacing:2px;color:#0A2540;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500}
+.col-title .en{font-size:10px;color:#8B7355;letter-spacing:3px;font-family:Georgia,serif;font-style:italic;font-weight:400}
+
+/* ── Property list ── */
+.prop-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid #F0EDE5;align-items:center}
+.prop-row:last-child{border-bottom:none}
+.prop-row .pname{font-size:13px;color:#1A1A1A;letter-spacing:0.5px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500;margin-bottom:3px}
+.prop-row .pmeta{font-size:10px;color:#888;letter-spacing:0.5px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.prop-row .pcf{font-size:16px;font-weight:300;color:#0A2540;text-align:right;font-family:Georgia,serif}
+.prop-row .pcf.neg{color:#9B3A3A}
+.prop-status{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.status-ok{background:#5B7A4A}.status-warn{background:#B8860B}.status-bad{background:#9B3A3A}
+
+/* ── Meter ── */
+.meter-row{margin-bottom:14px}
+.meter-row:last-child{margin-bottom:0}
+.meter-head{display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.meter-head strong{font-family:Georgia,serif;font-weight:400;color:#0A2540}
+.meter-bar{height:4px;background:#F0EDE5;overflow:hidden}
+.meter-fill{height:100%}
+
+/* ── CF detail ── */
+.cf-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0EDE5;font-size:12px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.cf-row:last-child{border-bottom:none;padding-top:14px;font-size:14px;font-weight:500}
+.cf-row .cflabel{color:#666;letter-spacing:0.5px}
+.cf-row .cfval{font-family:Georgia,serif;color:#0A2540}
+.cf-row .cfval.neg{color:#9B3A3A}.cf-row .cfval.pos{color:#5B7A4A}.cf-row .cfval.warn{color:#B8860B}
+
+/* ── Tax ── */
+.tax-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #F0EDE5}
+.tax-row:last-child{border-bottom:none}
+.tax-name{font-size:12px;color:#1A1A1A;letter-spacing:0.5px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500}
+.tax-years{font-size:10px;color:#888;margin-top:2px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.tax-tag{font-size:10px;padding:3px 10px;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;border:1px solid}
+.tag-ok{color:#5B7A4A;border-color:#5B7A4A}.tag-warn{color:#B8860B;border-color:#B8860B}.tag-bad{color:#9B3A3A;border-color:#9B3A3A}
+.alert-note{margin-top:1rem;padding:12px 14px;background:#FBF8F0;border-left:2px solid #B8860B;font-size:11px;color:#5C4A1C;line-height:1.8;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+/* ── Advisory ── */
+.advisory{background:linear-gradient(135deg,#0A2540 0%,#1F4068 100%);color:#fff;padding:2.5rem 2rem}
+.advisory-head{text-align:center;margin-bottom:2rem}
+.advisory-eyebrow{font-size:10px;letter-spacing:4px;color:#9DC0E8;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-bottom:8px}
+.advisory-title{font-size:22px;font-weight:300;letter-spacing:2px;line-height:1.4}
+.advisory-title em{font-style:italic;font-size:13px;color:#9DC0E8;letter-spacing:3px;margin-right:10px;font-family:Georgia,serif}
+.advisory-line{width:30px;height:1px;background:#9DC0E8;margin:12px auto 0}
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.signal{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:1.25rem;backdrop-filter:blur(10px)}
+.signal-num{font-size:11px;letter-spacing:3px;color:#9DC0E8;font-family:Georgia,serif;font-style:italic;margin-bottom:8px}
+.signal-title{font-size:13px;font-weight:500;margin-bottom:8px;line-height:1.5;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:0.5px}
+.signal-desc{font-size:11px;color:#C5D5E8;line-height:1.8;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+.recommend{background:rgba(255,255,255,0.95);color:#1A1A1A;padding:1.75rem;border:1px solid rgba(255,255,255,0.2)}
+.rec-flag{font-size:10px;letter-spacing:3px;color:#8B7355;font-family:Georgia,serif;font-style:italic;margin-bottom:8px}
+.rec-title{font-size:18px;font-weight:300;color:#0A2540;letter-spacing:1px;margin-bottom:6px;line-height:1.5}
+.rec-prop-name{font-size:13px;color:#8B7355;margin-bottom:1rem;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:1px}
+.rec-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #E5E2D9;margin-bottom:1.25rem}
+.rec-spec{padding:14px 10px;text-align:center;border-right:1px solid #E5E2D9}
+.rec-spec:last-child{border-right:none}
+.rec-spec .rsl{font-size:9px;letter-spacing:2px;color:#8B7355;margin-bottom:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.rec-spec .rsv{font-size:18px;font-weight:300;color:#0A2540;font-family:Georgia,serif;letter-spacing:1px}
+
+/* ── Sim ── */
+.sim-tabs{display:flex;border-bottom:1px solid #E5E2D9;margin-bottom:2rem;font-family:'Hiragino Sans','Yu Gothic',sans-serif;flex-wrap:wrap}
+.sim-tab{flex:1;min-width:130px;padding:14px 10px;font-size:11px;color:#888;cursor:pointer;text-align:center;letter-spacing:1px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit}
+.sim-tab .stn{font-size:9px;color:#8B7355;display:block;margin-bottom:4px;letter-spacing:2px;font-family:Georgia,serif;font-style:italic}
+.sim-tab.active{color:#0A2540;border-bottom-color:#0A2540;font-weight:500}
+.sim-tab.active .stn{color:#8B7355}
+
+.sim-section{display:none}.sim-section.active{display:block}
+
+.issue-list{display:flex;flex-direction:column;gap:14px;margin-bottom:1.5rem}
+.issue{display:grid;grid-template-columns:50px 1fr;gap:1rem;padding:1.25rem;background:#FBFAF7;border-left:2px solid #8B7355}
+.issue-num{font-family:Georgia,serif;font-size:22px;color:#8B7355;font-style:italic;font-weight:300}
+.issue-title{font-size:13px;font-weight:500;color:#0A2540;margin-bottom:6px;letter-spacing:0.5px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.issue-desc{font-size:11px;color:#555;line-height:1.9;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#E5E2D9;border:1px solid #E5E2D9}
+.compare-col{background:#fff;padding:1.5rem}
+.compare-head{text-align:center;padding-bottom:14px;border-bottom:1px solid #E5E2D9;margin-bottom:14px}
+.compare-head .label{font-size:10px;letter-spacing:3px;font-family:Georgia,serif;font-style:italic}
+.compare-head .label.before{color:#9B3A3A}.compare-head .label.after{color:#5B7A4A}
+.compare-head .title{font-size:14px;color:#0A2540;font-weight:500;margin-top:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:0.5px}
+.compare-row{display:flex;justify-content:space-between;padding:8px 0;font-size:12px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;border-bottom:1px solid #F0EDE5}
+.compare-row:last-child{border-bottom:none}
+.compare-row .lbl{color:#666}
+.compare-row .val{font-family:Georgia,serif;color:#0A2540}
+.compare-row .val.bad{color:#9B3A3A}.compare-row .val.good{color:#5B7A4A}.compare-row .val.warn{color:#B8860B}
+
+.sc-tabs{display:flex;gap:8px;margin-bottom:1.25rem;justify-content:center}
+.sc-tab{padding:8px 20px;font-size:11px;color:#666;cursor:pointer;border:1px solid #E5E2D9;background:#fff;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.sc-tab.active{background:#0A2540;color:#fff;border-color:#0A2540}
+.sell-table{background:#fff;border:1px solid #E5E2D9}
+.sell-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:1rem;padding:12px 1rem;background:#FBFAF7;border-bottom:1px solid #E5E2D9;font-size:10px;letter-spacing:2px;color:#8B7355;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.sell-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:1rem;padding:1rem;border-bottom:1px solid #F0EDE5;align-items:center;font-size:12px}
+.sell-row:last-child{border-bottom:none}
+.sell-row .sname{font-size:13px;color:#0A2540;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500;margin-bottom:3px}
+.sell-row .smeta{font-size:10px;color:#888;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.sell-row .sval{text-align:right;font-family:Georgia,serif;font-size:14px;color:#0A2540;font-weight:300}
+.sell-row .sval.neg{color:#9B3A3A}.sell-row .sval.pos{color:#5B7A4A}
+
+.sell-total{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #0A2540;margin-top:1.25rem}
+.sell-total-cell{padding:1.25rem;text-align:center;background:#0A2540;color:#fff;border-right:1px solid rgba(255,255,255,0.15)}
+.sell-total-cell:last-child{border-right:none}
+.stc-label{font-size:10px;letter-spacing:2px;color:#9DC0E8;margin-bottom:8px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.stc-value{font-size:22px;font-weight:300;font-family:Georgia,serif;letter-spacing:1px}
+
+.buy-card{background:#fff;border:1px solid #E5E2D9;overflow:hidden;margin-bottom:1.5rem}
+.buy-head{padding:1.5rem;border-bottom:1px solid #E5E2D9;background:#FBFAF7;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.buy-name{font-size:18px;font-weight:300;color:#0A2540;letter-spacing:1px;margin-bottom:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.buy-meta{font-size:11px;color:#888;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.buy-badge{font-size:10px;letter-spacing:3px;color:#8B7355;border:1px solid #8B7355;padding:6px 12px;font-family:Georgia,serif;font-style:italic;background:#fff;white-space:nowrap}
+.buy-body{padding:1.5rem}
+.buy-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #E5E2D9;margin-bottom:1.5rem}
+.buy-spec{padding:1rem;text-align:center;border-right:1px solid #E5E2D9}
+.buy-spec:last-child{border-right:none}
+.buy-spec .bsl{font-size:9px;letter-spacing:2px;color:#8B7355;margin-bottom:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.buy-spec .bsv{font-size:18px;font-weight:300;color:#0A2540;font-family:Georgia,serif;letter-spacing:1px}
+.buy-detail{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.buy-detail-col h5{font-size:10px;letter-spacing:3px;color:#8B7355;margin-bottom:14px;font-family:Georgia,serif;font-style:italic;font-weight:400}
+
+.match-reasons{display:flex;flex-direction:column;gap:14px}
+.match-item{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:flex-start;padding:14px;background:#FBFAF7;border-left:2px solid #8B7355}
+.match-num{font-size:14px;color:#8B7355;font-family:Georgia,serif;font-style:italic}
+.match-text{font-size:12px;line-height:1.9;color:#1A1A1A;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.match-text strong{color:#0A2540;font-weight:500}
+
+.cf-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.cf-hero{background:#fff;border:1px solid #E5E2D9;padding:1.5rem;text-align:center}
+.cf-hero-label{font-size:10px;letter-spacing:3px;color:#8B7355;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-bottom:14px}
+.cf-hero-value{font-size:42px;font-weight:300;color:#0A2540;font-family:Georgia,serif;line-height:1;letter-spacing:1px}
+.cf-hero-value .cu{font-size:14px;color:#666;margin-left:4px}
+.cf-hero-sub{font-size:10px;color:#888;margin-top:8px;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.cf-detail{margin-top:1.25rem;border-top:1px solid #F0EDE5;padding-top:1.25rem;text-align:left}
+
+.chart-card{background:#fff;border:1px solid #E5E2D9;padding:1.5rem}
+.chart-title{font-size:12px;color:#0A2540;letter-spacing:1px;margin-bottom:1rem;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500}
+.chart-wrap{position:relative;width:100%;height:240px}
+.chart-legend{display:flex;justify-content:center;gap:1.5rem;margin-top:14px;font-size:11px;color:#666;font-family:'Hiragino Sans','Yu Gothic',sans-serif;flex-wrap:wrap}
+.chart-legend span{display:flex;align-items:center;gap:6px}
+.chart-legend i{width:14px;height:2px;display:inline-block}
+
+.exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.exit-card{background:#fff;border:1px solid #E5E2D9;padding:1.5rem}
+.exit-card.center{text-align:center}
+.irr-hero{font-size:56px;font-weight:300;color:#5B7A4A;font-family:Georgia,serif;line-height:1;letter-spacing:1px;margin:1.25rem 0 8px}
+.irr-compare{font-size:11px;color:#888;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.irr-note{margin-top:1.5rem;padding:12px;background:#FBFAF7;font-size:10px;line-height:1.9;color:#5C4A1C;font-family:'Hiragino Sans','Yu Gothic',sans-serif;text-align:left;letter-spacing:0.5px}
+
+.timeline-card{background:#fff;border:1px solid #E5E2D9;padding:1.5rem;margin-bottom:1.5rem}
+.tl-list{display:flex;flex-direction:column;gap:1rem}
+.tl-item{display:grid;grid-template-columns:80px 1fr;gap:1rem;align-items:flex-start;padding-bottom:1rem;border-bottom:1px solid #F0EDE5}
+.tl-item:last-child{border-bottom:none;padding-bottom:0}
+.tl-time{font-size:10px;letter-spacing:2px;color:#8B7355;font-family:Georgia,serif;font-style:italic;padding-top:3px}
+.tl-text{font-size:12px;color:#1A1A1A;line-height:1.9;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.tl-text strong{color:#0A2540;font-weight:500}
+
+.cta-section{background:linear-gradient(135deg,#0A2540 0%,#1F4068 100%);padding:3rem 2rem;text-align:center;color:#fff}
+.cta-eyebrow{font-size:10px;letter-spacing:4px;color:#9DC0E8;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-bottom:10px}
+.cta-title{font-size:22px;font-weight:300;letter-spacing:2px;margin-bottom:1rem;line-height:1.5}
+.cta-title em{font-style:italic;font-size:13px;color:#9DC0E8;letter-spacing:3px;margin-right:10px;font-family:Georgia,serif}
+.cta-desc{font-size:12px;color:#C5D5E8;line-height:1.9;margin-bottom:1.5rem;max-width:480px;margin-left:auto;margin-right:auto;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.cta-btn{background:#fff;color:#0A2540;border:none;padding:14px 36px;font-size:12px;letter-spacing:3px;cursor:pointer;font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-weight:500}
+.cta-btn:hover{background:#FBFAF7}
+
+.sim-nav{display:flex;justify-content:space-between;margin-top:1.5rem;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.sim-btn{padding:10px 20px;font-size:11px;letter-spacing:2px;background:#fff;border:1px solid #E5E2D9;color:#666;cursor:pointer;font-family:inherit}
+.sim-btn:hover{background:#FBFAF7}
+.sim-btn.primary{background:#0A2540;color:#fff;border-color:#0A2540}
+.sim-btn.primary:hover{background:#1F4068}
+
+/* Product type tabs */
+.prod-tabs{display:flex;gap:8px;margin-bottom:1.5rem;justify-content:center}
+.prod-tab{padding:10px 20px;font-size:11px;color:#666;cursor:pointer;border:1px solid #E5E2D9;background:#fff;letter-spacing:1px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;position:relative}
+.prod-tab.active{background:#0A2540;color:#fff;border-color:#0A2540}
+.prod-tab .ptbadge{position:absolute;top:-8px;right:-4px;font-size:8px;letter-spacing:2px;padding:2px 6px;background:#8B7355;color:#fff;font-family:Georgia,serif;font-style:italic;white-space:nowrap}
+
+.footer{padding:1.5rem 2rem;background:#0A2540;color:#9DC0E8;font-size:10px;text-align:center;letter-spacing:2px;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,37,64,0.6);z-index:1000;justify-content:center;align-items:center;padding:1rem;font-family:'Hiragino Sans','Yu Gothic',sans-serif}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;max-width:440px;width:100%;padding:2rem;border-radius:2px}
+.modal h3{font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-size:18px;font-weight:300;color:#0A2540;margin-bottom:0.5rem;letter-spacing:1px}
+.modal p{font-size:11px;color:#666;margin-bottom:1.5rem;line-height:1.8}
+.modal label{display:block;font-size:10px;color:#8B7355;letter-spacing:2px;margin-bottom:6px;margin-top:1rem}
+.modal input,.modal textarea{width:100%;border:1px solid #E5E2D9;padding:10px;font-size:13px;font-family:inherit;color:#0A2540;background:#FBFAF7}
+.modal input:focus,.modal textarea:focus{outline:none;border-color:#0A2540}
+.modal-btns{display:flex;gap:8px;margin-top:1.5rem}
+.modal-btns button{flex:1;padding:12px;font-size:11px;letter-spacing:2px;cursor:pointer;font-family:inherit;border:1px solid #E5E2D9;background:#fff;color:#666}
+.modal-btns button.primary{background:#0A2540;color:#fff;border-color:#0A2540}
+
+/* Mobile */
+@media (max-width:720px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi{border-bottom:1px solid #E5E2D9}
+  .kpi:nth-child(2){border-right:none}
+  .two-col{grid-template-columns:1fr}
+  .signals{grid-template-columns:1fr}
+  .rec-specs,.buy-specs{grid-template-columns:repeat(2,1fr)}
+  .compare-grid,.cf-hero-grid,.exit-grid,.buy-detail{grid-template-columns:1fr}
+  .sell-header,.sell-row{grid-template-columns:1fr;gap:6px}
+  .sell-header{display:none}
+  .hero-title,.section-title,.advisory-title,.cta-title{font-size:18px}
+  .kpi-value{font-size:24px}
+  .irr-hero{font-size:42px}
+  .cf-hero-value{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="demo-banner">DEMO PROTOTYPE — 顧客マイページ機能サンプル / レーベンゼストック様向け</div>
+
+<div class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">LEBEN ZESTOCK</div>
+    <div class="nav-sub">INVESTOR PORTAL</div>
+  </div>
+  <div class="nav-user">
+    <span>田中 誠一 様</span>
+    <div class="avatar">TS</div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">PORTFOLIO OVERVIEW</div>
+  <h1 class="hero-title">あなたの資産を、<br><em>次の一手</em>へ。</h1>
+  <p class="hero-sub">2026年7月時点のポートフォリオを、AI分析と専門コンサルタントの知見で診断。現状の課題と次なる投資機会をご提案します。</p>
+</div>
+
+<div class="section section-bg">
+  <div class="section-head">
+    <div class="section-eyebrow">CURRENT STATUS</div>
+    <h2 class="section-title"><em>01</em>ポートフォリオサマリー</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">PROPERTIES</div><div class="kpi-value">3</div><div class="kpi-delta">区分マンション</div></div>
+    <div class="kpi"><div class="kpi-label">TOTAL INVESTMENT</div><div class="kpi-value">7,800<span class="unit">万円</span></div><div class="kpi-delta">ローン残債 5,100万</div></div>
+    <div class="kpi"><div class="kpi-label">MONTHLY CF</div><div class="kpi-value">+3.2<span class="unit">万円</span></div><div class="kpi-delta pos">年間 +38万円</div></div>
+    <div class="kpi"><div class="kpi-label">UNREALIZED GAIN</div><div class="kpi-value">+820<span class="unit">万円</span></div><div class="kpi-delta pos">総資産比 +10.5%</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-eyebrow">HOLDINGS</div>
+    <h2 class="section-title"><em>02</em>保有物件と収益状況</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-title">保有物件一覧 <span class="en">Properties</span></div>
+      <div class="prop-row"><div><div class="pname"><span class="prop-status status-ok"></span>レーベン板橋大山 301号</div><div class="pmeta">取得2019年 / 2,800万円 / 利回り6.2%</div></div><div class="pcf">+1.8<span style="font-size:10px;color:#888;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-left:3px">万/月</span></div></div>
+      <div class="prop-row"><div><div class="pname"><span class="prop-status status-warn"></span>レーベン川口 502号</div><div class="pmeta">取得2021年 / 2,500万円 / 利回り5.8%</div></div><div class="pcf">+0.6<span style="font-size:10px;color:#888;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-left:3px">万/月</span></div></div>
+      <div class="prop-row"><div><div class="pname"><span class="prop-status status-bad"></span>レーベン練馬光が丘 201号</div><div class="pmeta">取得2017年 / 2,500万円 / 利回り4.9%</div></div><div class="pcf neg">−1.2<span style="font-size:10px;color:#9B3A3A;font-family:'Hiragino Sans','Yu Gothic',sans-serif;margin-left:3px">万/月</span></div></div>
+    </div>
+    <div class="col-card">
+      <div class="col-title">ローン残債と含み益 <span class="en">LTV / Equity</span></div>
+      <div class="meter-row"><div class="meter-head"><span>板橋大山 301号</span><span><strong>1,580</strong> / <strong>2,920</strong> 万円</span></div><div class="meter-bar"><div class="meter-fill" style="width:54%;background:#5B7A4A"></div></div></div>
+      <div class="meter-row"><div class="meter-head"><span>川口 502号</span><span><strong>1,940</strong> / <strong>2,450</strong> 万円</span></div><div class="meter-bar"><div class="meter-fill" style="width:79%;background:#B8860B"></div></div></div>
+      <div class="meter-row"><div class="meter-head"><span>練馬光が丘 201号</span><span><strong>1,580</strong> / <strong>2,250</strong> 万円</span></div><div class="meter-bar"><div class="meter-fill" style="width:70%;background:#9B3A3A"></div></div></div>
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid #F0EDE5">
+        <div class="cf-row"><span class="cflabel">総資産（評価額合計）</span><span class="cfval">7,620 万円</span></div>
+        <div class="cf-row"><span class="cflabel">ローン残債合計</span><span class="cfval neg">▲5,100 万円</span></div>
+        <div class="cf-row"><span class="cflabel">純資産（含み益込）</span><span class="cfval pos">+2,520 万円</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section section-bg">
+  <div class="section-head">
+    <div class="section-eyebrow">CASH FLOW &amp; TAX</div>
+    <h2 class="section-title"><em>03</em>収支明細と節税の状況</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-title">月次CF明細 <span class="en">Monthly Cash Flow</span></div>
+      <div class="cf-row"><span class="cflabel">家賃収入（満室想定）</span><span class="cfval">+20.1 万円</span></div>
+      <div class="cf-row"><span class="cflabel">空室損・管理費</span><span class="cfval neg">▲2.8 万円</span></div>
+      <div class="cf-row"><span class="cflabel">ローン返済（元利合計）</span><span class="cfval neg">▲14.1 万円</span></div>
+      <div class="cf-row"><span class="cflabel">修繕積立・保険等</span><span class="cfval neg">▲0.8 万円</span></div>
+      <div class="cf-row"><span class="cflabel">毎月の手残り</span><span class="cfval pos">+3.2 万円</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-title">節税効果の状況 <span class="en">Tax Benefit</span></div>
+      <div class="tax-row"><div><div class="tax-name">板橋大山 301号</div><div class="tax-years">減価償却 残り3年</div></div><div class="tax-tag tag-warn">CAUTION</div></div>
+      <div class="tax-row"><div><div class="tax-name">川口 502号</div><div class="tax-years">減価償却 残り8年</div></div><div class="tax-tag tag-ok">ACTIVE</div></div>
+      <div class="tax-row"><div><div class="tax-name">練馬光が丘 201号</div><div class="tax-years">減価償却 残り1年</div></div><div class="tax-tag tag-bad">EXPIRING</div></div>
+      <div class="alert-note">節税効果が失われると年間所得が増加し、給与所得との合算で税負担が重くなります。早期の組み替え検討を推奨します。</div>
+    </div>
+  </div>
+</div>
+
+<div class="advisory">
+  <div class="advisory-head">
+    <div class="advisory-eyebrow">AI ADVISORY</div>
+    <h2 class="advisory-title"><em>04</em>次なる一手のご提案</h2>
+    <div class="advisory-line"></div>
+  </div>
+  <div class="signals">
+    <div class="signal"><div class="signal-num">SIGNAL 01</div><div class="signal-title">キャッシュフロー悪化</div><div class="signal-desc">練馬光が丘がマイナス転落。年間▲14.4万円の持ち出しが発生中。</div></div>
+    <div class="signal"><div class="signal-num">SIGNAL 02</div><div class="signal-title">節税効果の終了が接近</div><div class="signal-desc">2物件で減価償却が1〜3年以内に終了。年間+約50万円の税負担増。</div></div>
+    <div class="signal"><div class="signal-num">SIGNAL 03</div><div class="signal-title">融資余力あり</div><div class="signal-desc">7,800万円の実績で一棟物件の融資審査通過可能性が高い状況。</div></div>
+  </div>
+  <div class="recommend">
+    <div class="rec-flag">RECOMMENDATION</div>
+    <div class="rec-title">一棟マンションへのアップグレード</div>
+    <div class="rec-prop-name">レーベン板橋大山 一棟マンション（築5年・RC造・8室）</div>
+    <div class="rec-specs">
+      <div class="rec-spec"><div class="rsl">PRICE</div><div class="rsv">1.15億</div></div>
+      <div class="rec-spec"><div class="rsl">YIELD</div><div class="rsv">6.2%</div></div>
+      <div class="rec-spec"><div class="rsl">CF GAIN</div><div class="rsv">+8.4万</div></div>
+      <div class="rec-spec"><div class="rsl">TAX YEARS</div><div class="rsv">18年</div></div>
+    </div>
+    <div style="font-size:11px;color:#666;line-height:1.9;font-family:'Hiragino Sans','Yu Gothic',sans-serif">同エリアの一棟への組み替えで、月次CFを<strong style="color:#0A2540">+3.2万円 → +17.7万円</strong>に改善。減価償却を新規18年分確保し、節税効果をリセットできます。</div>
+  </div>
+</div>
+
+<div class="section section-bg">
+  <div class="section-head">
+    <div class="section-eyebrow">UPGRADE SIMULATION</div>
+    <h2 class="section-title"><em>05</em>組み替えシミュレーション</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="sim-tabs">
+    <button class="sim-tab active" onclick="switchSim(0)"><span class="stn">STEP 01</span>現状の課題</button>
+    <button class="sim-tab" onclick="switchSim(1)"><span class="stn">STEP 02</span>売却試算</button>
+    <button class="sim-tab" onclick="switchSim(2)"><span class="stn">STEP 03</span>購入物件</button>
+    <button class="sim-tab" onclick="switchSim(3)"><span class="stn">STEP 04</span>CF比較</button>
+    <button class="sim-tab" onclick="switchSim(4)"><span class="stn">STEP 05</span>出口・IRR</button>
+  </div>
+
+  <div class="sim-section active" id="sim0">
+    <div class="issue-list">
+      <div class="issue"><div class="issue-num">i</div><div><div class="issue-title">CF悪化のシグナル</div><div class="issue-desc">練馬光が丘が月次▲1.2万円。築年が進むにつれ空室リスクと修繕費が増加。3物件合計でも手残りは+3.2万円/月と薄く、想定外の修繕で容易にマイナス化する水準です。</div></div></div>
+      <div class="issue"><div class="issue-num">ii</div><div><div class="issue-title">節税効果の終了が迫っている</div><div class="issue-desc">板橋大山（残3年）と練馬光が丘（残1年）の減価償却が終了すると、年間所得が約120万円増加し、所得税・住民税の負担が約50万円増える見込みです。</div></div></div>
+      <div class="issue"><div class="issue-num">iii</div><div><div class="issue-title">融資余力のある今が好機</div><div class="issue-desc">7,800万円の投資実績と良好な返済履歴により、一棟マンション（1億〜1.2億円）の融資審査通過可能性が高い状況です。区分3物件の売却で頭金を増やせばさらに有利な条件が見込めます。</div></div></div>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="compare-head"><div class="label before">SCENARIO A</div><div class="title">このまま持ち続ける</div></div>
+        <div class="compare-row"><span class="lbl">月次CF</span><span class="val bad">悪化見込み</span></div>
+        <div class="compare-row"><span class="lbl">節税効果</span><span class="val bad">2物件で消滅</span></div>
+        <div class="compare-row"><span class="lbl">税負担</span><span class="val bad">年間+50万円</span></div>
+        <div class="compare-row"><span class="lbl">管理の手間</span><span class="val warn">3社×3物件</span></div>
+        <div class="compare-row"><span class="lbl">出口の柔軟性</span><span class="val warn">個別売却のみ</span></div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-head"><div class="label after">SCENARIO B</div><div class="title">一棟に組み替える</div></div>
+        <div class="compare-row"><span class="lbl">月次CF</span><span class="val good">+17.7万円</span></div>
+        <div class="compare-row"><span class="lbl">節税効果</span><span class="val good">新規18年分</span></div>
+        <div class="compare-row"><span class="lbl">税負担</span><span class="val good">現状維持〜軽減</span></div>
+        <div class="compare-row"><span class="lbl">管理の手間</span><span class="val good">1社1棟に集約</span></div>
+        <div class="compare-row"><span class="lbl">出口の柔軟性</span><span class="val good">一括／一部売却</span></div>
+      </div>
+    </div>
+    <div class="sim-nav"><div></div><button class="sim-btn primary" onclick="switchSim(1)">NEXT — 売却試算 →</button></div>
+  </div>
+
+  <div class="sim-section" id="sim1">
+    <div class="sc-tabs">
+      <button class="sc-tab active" onclick="switchScenario(0,this)">通常売却</button>
+      <button class="sc-tab" onclick="switchScenario(1,this)">強気売却</button>
+      <button class="sc-tab" onclick="switchScenario(2,this)">保守的売却</button>
+    </div>
+    <div id="sell0">
+      <div class="sell-table">
+        <div class="sell-header"><div>PROPERTY</div><div style="text-align:right">SELL PRICE</div><div style="text-align:right">NET PROCEEDS</div><div style="text-align:right">CAPITAL GAINS TAX</div></div>
+        <div class="sell-row"><div><div class="sname">板橋大山 301号</div><div class="smeta">残債 1,580万</div></div><div class="sval">2,920万</div><div class="sval pos">+1,150万</div><div class="sval neg">▲190万</div></div>
+        <div class="sell-row"><div><div class="sname">川口 502号</div><div class="smeta">残債 1,940万</div></div><div class="sval">2,450万</div><div class="sval">+420万</div><div class="sval" style="color:#888">—</div></div>
+        <div class="sell-row"><div><div class="sname">練馬光が丘 201号</div><div class="smeta">残債 1,580万</div></div><div class="sval">2,250万</div><div class="sval pos">+560万</div><div class="sval neg">▲110万</div></div>
+      </div>
+      <div class="sell-total">
+        <div class="sell-total-cell"><div class="stc-label">SALES TOTAL</div><div class="stc-value">7,620 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">CASH ON HAND</div><div class="stc-value">2,130 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">DOWN PAYMENT</div><div class="stc-value" style="color:#A8E6CF">十分</div></div>
+      </div>
+    </div>
+    <div id="sell1" style="display:none">
+      <div class="sell-table">
+        <div class="sell-header"><div>PROPERTY</div><div style="text-align:right">SELL PRICE</div><div style="text-align:right">NET PROCEEDS</div><div style="text-align:right">CAPITAL GAINS TAX</div></div>
+        <div class="sell-row"><div><div class="sname">板橋大山 301号</div><div class="smeta">残債 1,580万</div></div><div class="sval">3,100万</div><div class="sval pos">+1,290万</div><div class="sval neg">▲230万</div></div>
+        <div class="sell-row"><div><div class="sname">川口 502号</div><div class="smeta">残債 1,940万</div></div><div class="sval">2,600万</div><div class="sval pos">+580万</div><div class="sval neg">▲80万</div></div>
+        <div class="sell-row"><div><div class="sname">練馬光が丘 201号</div><div class="smeta">残債 1,580万</div></div><div class="sval">2,450万</div><div class="sval pos">+750万</div><div class="sval neg">▲120万</div></div>
+      </div>
+      <div class="sell-total">
+        <div class="sell-total-cell"><div class="stc-label">SALES TOTAL</div><div class="stc-value">8,150 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">CASH ON HAND</div><div class="stc-value">2,620 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">DOWN PAYMENT</div><div class="stc-value" style="color:#A8E6CF">余裕あり</div></div>
+      </div>
+    </div>
+    <div id="sell2" style="display:none">
+      <div class="sell-table">
+        <div class="sell-header"><div>PROPERTY</div><div style="text-align:right">SELL PRICE</div><div style="text-align:right">NET PROCEEDS</div><div style="text-align:right">CAPITAL GAINS TAX</div></div>
+        <div class="sell-row"><div><div class="sname">板橋大山 301号</div><div class="smeta">残債 1,580万</div></div><div class="sval">2,750万</div><div class="sval pos">+1,060万</div><div class="sval neg">▲110万</div></div>
+        <div class="sell-row"><div><div class="sname">川口 502号</div><div class="smeta">残債 1,940万</div></div><div class="sval">2,280万</div><div class="sval neg">▲10万</div><div class="sval" style="color:#888">—</div></div>
+        <div class="sell-row"><div><div class="sname">練馬光が丘 201号</div><div class="smeta">残債 1,580万</div></div><div class="sval">2,050万</div><div class="sval">+360万</div><div class="sval" style="color:#888">—</div></div>
+      </div>
+      <div class="sell-total">
+        <div class="sell-total-cell"><div class="stc-label">SALES TOTAL</div><div class="stc-value">7,080 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">CASH ON HAND</div><div class="stc-value">1,410 万</div></div>
+        <div class="sell-total-cell"><div class="stc-label">DOWN PAYMENT</div><div class="stc-value" style="color:#FAC775">ギリギリ可</div></div>
+      </div>
+    </div>
+    <div class="sim-nav"><button class="sim-btn" onclick="switchSim(0)">← BACK</button><button class="sim-btn primary" onclick="switchSim(2)">NEXT — 購入物件 →</button></div>
+  </div>
+
+  <div class="sim-section" id="sim2">
+    <div style="font-size:12px;font-weight:500;color:#0A2540;text-align:center;margin-bottom:6px;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:1px">AIおすすめ物件を選択</div>
+    <div class="prod-tabs">
+      <button class="prod-tab active" onclick="switchProd(0,this)">一棟マンション<span class="ptbadge">BEST</span></button>
+      <button class="prod-tab" onclick="switchProd(1,this)">区分マンション（追加購入）</button>
+      <button class="prod-tab" onclick="switchProd(2,this)">区分マンション（買い替え）</button>
+    </div>
+
+    <!-- 一棟マンション -->
+    <div id="prod0">
+    <div class="buy-card">
+      <div class="buy-head">
+        <div><div class="buy-name">レーベン板橋大山 一棟マンション</div><div class="buy-meta">東京都板橋区大山町 / 築5年 / RC造 / 8室 / 現況稼働率100%</div></div>
+        <div class="buy-badge">BEST MATCH</div>
+      </div>
+      <div class="buy-body">
+        <div class="buy-specs">
+          <div class="buy-spec"><div class="bsl">PRICE</div><div class="bsv">1.15億</div></div>
+          <div class="buy-spec"><div class="bsl">GROSS YIELD</div><div class="bsv">6.2%</div></div>
+          <div class="buy-spec"><div class="bsl">UNITS</div><div class="bsv">8室</div></div>
+          <div class="buy-spec"><div class="bsl">OCCUPANCY</div><div class="bsv">100%</div></div>
+        </div>
+        <div class="buy-detail">
+          <div class="buy-detail-col">
+            <h5>OPERATING CASH FLOW</h5>
+            <div class="cf-row"><span class="cflabel">年間家賃収入（満室）</span><span class="cfval">713万</span></div>
+            <div class="cf-row"><span class="cflabel">管理費・修繕積立</span><span class="cfval neg">▲71万</span></div>
+            <div class="cf-row"><span class="cflabel">ローン返済（35年/2%）</span><span class="cfval neg">▲430万</span></div>
+            <div class="cf-row"><span class="cflabel">年間CF（税引前）</span><span class="cfval pos">+212万</span></div>
+          </div>
+          <div class="buy-detail-col">
+            <h5>FINANCING &amp; TAX</h5>
+            <div class="cf-row"><span class="cflabel">頭金（自己資金）</span><span class="cfval">2,000万</span></div>
+            <div class="cf-row"><span class="cflabel">借入額</span><span class="cfval">9,500万</span></div>
+            <div class="cf-row"><span class="cflabel">減価償却（年間）</span><span class="cfval pos">+280万</span></div>
+            <div class="cf-row"><span class="cflabel">実質CF（節税込）</span><span class="cfval pos">+295万</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="match-reasons">
+      <div class="match-item"><div class="match-num">i</div><div class="match-text">板橋大山は<strong>現在の保有物件と同エリア</strong>。エリア知見をそのまま活かせるうえ、地域密着の管理会社との関係も継続できます。</div></div>
+      <div class="match-item"><div class="match-num">ii</div><div class="match-text">月次CF <strong>+17.7万円</strong>は現状（+3.2万円）の5倍以上。空室が1室出ても月次プラスを維持できるバッファあり。</div></div>
+      <div class="match-item"><div class="match-num">iii</div><div class="match-text">RC造築5年で<strong>減価償却を新規18年分</strong>確保できる。消滅しかけている節税効果を長期間リセット可能です。</div></div>
+    </div>
+    </div>
+
+    <!-- 区分マンション（追加購入） -->
+    <div id="prod1" style="display:none">
+    <div class="buy-card">
+      <div class="buy-head">
+        <div><div class="buy-name">レーベン赤羽 1205号</div><div class="buy-meta">東京都北区赤羽 / 築3年 / RC造 / 1K(25.8㎡) / 賃貸中</div></div>
+        <div class="buy-badge">AI PICK</div>
+      </div>
+      <div class="buy-body">
+        <div class="buy-specs">
+          <div class="buy-spec"><div class="bsl">PRICE</div><div class="bsv">2,680万</div></div>
+          <div class="buy-spec"><div class="bsl">GROSS YIELD</div><div class="bsv">5.4%</div></div>
+          <div class="buy-spec"><div class="bsl">MONTHLY RENT</div><div class="bsv">12.1万</div></div>
+          <div class="buy-spec"><div class="bsl">OCCUPANCY</div><div class="bsv">賃貸中</div></div>
+        </div>
+        <div class="buy-detail">
+          <div class="buy-detail-col">
+            <h5>OPERATING CASH FLOW</h5>
+            <div class="cf-row"><span class="cflabel">年間家賃収入</span><span class="cfval">145万</span></div>
+            <div class="cf-row"><span class="cflabel">管理費・修繕積立</span><span class="cfval neg">▲24万</span></div>
+            <div class="cf-row"><span class="cflabel">ローン返済（35年/1.8%）</span><span class="cfval neg">▲96万</span></div>
+            <div class="cf-row"><span class="cflabel">年間CF（税引前）</span><span class="cfval pos">+25万</span></div>
+          </div>
+          <div class="buy-detail-col">
+            <h5>FINANCING &amp; TAX</h5>
+            <div class="cf-row"><span class="cflabel">頭金（自己資金）</span><span class="cfval">270万</span></div>
+            <div class="cf-row"><span class="cflabel">借入額</span><span class="cfval">2,410万</span></div>
+            <div class="cf-row"><span class="cflabel">減価償却（年間）</span><span class="cfval pos">+42万</span></div>
+            <div class="cf-row"><span class="cflabel">実質CF（節税込）</span><span class="cfval pos">+38万</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="match-reasons">
+      <div class="match-item"><div class="match-num">i</div><div class="match-text"><strong>既存物件を売却せずに追加購入</strong>。ポートフォリオを4物件に拡大し、リスク分散と家賃収入の底上げを同時に実現。</div></div>
+      <div class="match-item"><div class="match-num">ii</div><div class="match-text">築3年のRC造で<strong>減価償却が新規44年分</strong>確保。練馬の節税効果終了を補完できます。</div></div>
+      <div class="match-item"><div class="match-num">iii</div><div class="match-text">頭金270万円と<strong>少額の自己資金で始められる</strong>。一棟購入より融資審査のハードルが低く、現在のローン返済実績が有利に働きます。</div></div>
+    </div>
+    </div>
+
+    <!-- 区分マンション（買い替え） -->
+    <div id="prod2" style="display:none">
+    <div class="buy-card">
+      <div class="buy-head">
+        <div><div class="buy-name">レーベン月島リバーズテラス 804号</div><div class="buy-meta">東京都中央区月島 / 築2年 / RC造 / 1LDK(40.5㎡) / 賃貸中</div></div>
+        <div class="buy-badge">UPGRADE</div>
+      </div>
+      <div class="buy-body">
+        <div class="buy-specs">
+          <div class="buy-spec"><div class="bsl">PRICE</div><div class="bsv">4,280万</div></div>
+          <div class="buy-spec"><div class="bsl">GROSS YIELD</div><div class="bsv">4.8%</div></div>
+          <div class="buy-spec"><div class="bsl">MONTHLY RENT</div><div class="bsv">17.1万</div></div>
+          <div class="buy-spec"><div class="bsl">OCCUPANCY</div><div class="bsv">賃貸中</div></div>
+        </div>
+        <div class="buy-detail">
+          <div class="buy-detail-col">
+            <h5>OPERATING CASH FLOW</h5>
+            <div class="cf-row"><span class="cflabel">年間家賃収入</span><span class="cfval">205万</span></div>
+            <div class="cf-row"><span class="cflabel">管理費・修繕積立</span><span class="cfval neg">▲32万</span></div>
+            <div class="cf-row"><span class="cflabel">ローン返済（35年/1.9%）</span><span class="cfval neg">▲138万</span></div>
+            <div class="cf-row"><span class="cflabel">年間CF（税引前）</span><span class="cfval pos">+35万</span></div>
+          </div>
+          <div class="buy-detail-col">
+            <h5>FINANCING &amp; TAX</h5>
+            <div class="cf-row"><span class="cflabel">頭金（売却資金充当）</span><span class="cfval">670万</span></div>
+            <div class="cf-row"><span class="cflabel">借入額</span><span class="cfval">3,610万</span></div>
+            <div class="cf-row"><span class="cflabel">減価償却（年間）</span><span class="cfval pos">+68万</span></div>
+            <div class="cf-row"><span class="cflabel">実質CF（節税込）</span><span class="cfval pos">+55万</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="match-reasons">
+      <div class="match-item"><div class="match-num">i</div><div class="match-text"><strong>練馬光が丘（CF▲1.2万/月）を売却し、都心ハイグレード物件に買い替え</strong>。マイナス物件を処分しつつ、資産の質を向上させる戦略です。</div></div>
+      <div class="match-item"><div class="match-num">ii</div><div class="match-text">中央区月島は<strong>資産価値の下落リスクが極めて低い</strong>エリア。湾岸エリアの再開発で中長期的な値上がりも期待できます。</div></div>
+      <div class="match-item"><div class="match-num">iii</div><div class="match-text">1LDK（40㎡超）は<strong>単身〜DINKS層の需要が安定</strong>。空室リスクが低く、家賃下落も限定的です。</div></div>
+    </div>
+    </div>
+
+    <div class="sim-nav"><button class="sim-btn" onclick="switchSim(1)">← BACK</button><button class="sim-btn primary" onclick="switchSim(3)">NEXT — CF比較 →</button></div>
+  </div>
+
+  <div class="sim-section" id="sim3">
+    <div class="cf-hero-grid">
+      <div class="cf-hero">
+        <div class="cf-hero-label">CURRENT</div>
+        <div class="cf-hero-value">+3.2<span class="cu">万円</span></div>
+        <div class="cf-hero-sub">区分3物件 月次CF / 年間+38万</div>
+        <div class="cf-detail">
+          <div class="cf-row"><span class="cflabel">家賃収入</span><span class="cfval">+20.1万</span></div>
+          <div class="cf-row"><span class="cflabel">空室損・管理費</span><span class="cfval neg">▲2.8万</span></div>
+          <div class="cf-row"><span class="cflabel">ローン返済</span><span class="cfval neg">▲14.1万</span></div>
+          <div class="cf-row"><span class="cflabel">節税込（3年後消滅）</span><span class="cfval pos">+6.4万/月</span></div>
+        </div>
+      </div>
+      <div class="cf-hero" id="cfAfter0">
+        <div class="cf-hero-label">AFTER — 一棟マンション</div>
+        <div class="cf-hero-value" style="color:#5B7A4A">+17.7<span class="cu">万円</span></div>
+        <div class="cf-hero-sub">一棟8室 月次CF / 年間+212万</div>
+        <div class="cf-detail">
+          <div class="cf-row"><span class="cflabel">家賃収入</span><span class="cfval">+59.4万</span></div>
+          <div class="cf-row"><span class="cflabel">管理費・修繕等</span><span class="cfval neg">▲5.9万</span></div>
+          <div class="cf-row"><span class="cflabel">ローン返済</span><span class="cfval neg">▲35.8万</span></div>
+          <div class="cf-row"><span class="cflabel">節税込（18年継続）</span><span class="cfval pos">+24.7万/月</span></div>
+        </div>
+      </div>
+      <div class="cf-hero" id="cfAfter1" style="display:none">
+        <div class="cf-hero-label">AFTER — 区分追加購入（4物件合計）</div>
+        <div class="cf-hero-value" style="color:#5B7A4A">+5.3<span class="cu">万円</span></div>
+        <div class="cf-hero-sub">区分4物件 月次CF / 年間+63万</div>
+        <div class="cf-detail">
+          <div class="cf-row"><span class="cflabel">家賃収入（4物件）</span><span class="cfval">+32.2万</span></div>
+          <div class="cf-row"><span class="cflabel">管理費・修繕等</span><span class="cfval neg">▲4.8万</span></div>
+          <div class="cf-row"><span class="cflabel">ローン返済</span><span class="cfval neg">▲22.1万</span></div>
+          <div class="cf-row"><span class="cflabel">節税込</span><span class="cfval pos">+8.8万/月</span></div>
+        </div>
+      </div>
+      <div class="cf-hero" id="cfAfter2" style="display:none">
+        <div class="cf-hero-label">AFTER — 買い替え（3物件合計）</div>
+        <div class="cf-hero-value" style="color:#5B7A4A">+6.8<span class="cu">万円</span></div>
+        <div class="cf-hero-sub">区分3物件（練馬→月島入替） / 年間+81万</div>
+        <div class="cf-detail">
+          <div class="cf-row"><span class="cflabel">家賃収入（3物件）</span><span class="cfval">+31.0万</span></div>
+          <div class="cf-row"><span class="cflabel">管理費・修繕等</span><span class="cfval neg">▲4.6万</span></div>
+          <div class="cf-row"><span class="cflabel">ローン返済</span><span class="cfval neg">▲19.6万</span></div>
+          <div class="cf-row"><span class="cflabel">節税込</span><span class="cfval pos">+11.4万/月</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">10年累積CF比較 <span style="font-size:9px;color:#8B7355;letter-spacing:3px;font-family:Georgia,serif;font-style:italic;margin-left:8px">Cumulative Cash Flow</span></div>
+      <div class="chart-wrap"><canvas id="cfChart" role="img" aria-label="10年累積CF比較グラフ">10年累積CF比較</canvas></div>
+      <div class="chart-legend">
+        <span><i style="background:#9B3A3A"></i>区分3物件（現状）</span>
+        <span><i style="background:#0A2540"></i>一棟マンション（組み替え後）</span>
+      </div>
+    </div>
+    <div class="sim-nav"><button class="sim-btn" onclick="switchSim(2)">← BACK</button><button class="sim-btn primary" onclick="switchSim(4)">NEXT — 出口・IRR →</button></div>
+  </div>
+
+  <div class="sim-section" id="sim4">
+    <div class="exit-grid">
+      <div class="exit-card center">
+        <div style="font-size:10px;letter-spacing:3px;color:#8B7355;font-family:Georgia,serif;font-style:italic">INTERNAL RATE OF RETURN</div>
+        <div class="irr-hero">7.8<span style="font-size:24px">%</span></div>
+        <div class="irr-compare">区分3物件: 3.1%</div>
+        <div class="irr-note">IRR（内部収益率）とは、投資した資金が毎年何%で運用されているかを示す指標です。不動産投資で<strong>7%超は優秀</strong>な水準です。</div>
+      </div>
+      <div class="exit-card">
+        <div class="col-title">売却タイミング別 手取り試算 <span class="en">Exit Scenarios</span></div>
+        <div class="cf-row"><span class="cflabel">5年後（1.05億）</span><span class="cfval pos">+2,100万</span></div>
+        <div class="cf-row"><span class="cflabel">10年後（9,800万）</span><span class="cfval pos">+3,200万</span></div>
+        <div class="cf-row"><span class="cflabel">15年後（8,500万）</span><span class="cfval pos">+3,900万</span></div>
+        <div class="cf-row"><span class="cflabel">長期保有</span><span class="cfval warn">税負担増加</span></div>
+        <div style="margin-top:1rem;padding:10px;background:#FBFAF7;font-size:10px;color:#5C4A1C;font-family:'Hiragino Sans','Yu Gothic',sans-serif;letter-spacing:0.5px;line-height:1.8">AI推奨売却タイミング：<strong style="color:#5B7A4A">10〜12年後</strong>（減価償却残存中かつ含み益ピーク）</div>
+      </div>
+    </div>
+    <div class="timeline-card">
+      <div class="col-title">組み替えのロードマップ <span class="en">Roadmap</span></div>
+      <div class="tl-list">
+        <div class="tl-item"><div class="tl-time">M1—M3</div><div class="tl-text">区分3物件の査定依頼 → <strong>売却活動開始</strong>（練馬から優先）</div></div>
+        <div class="tl-item"><div class="tl-time">M3—M6</div><div class="tl-text">融資事前審査 → <strong>一棟物件の選定・契約</strong></div></div>
+        <div class="tl-item"><div class="tl-time">M6—M9</div><div class="tl-text">区分3物件の売却完了 → <strong>一棟マンション引き渡し</strong></div></div>
+        <div class="tl-item"><div class="tl-time">Y1—</div><div class="tl-text">月次CF <strong>+17.7万円</strong>の安定受取開始 / 節税効果フル活用</div></div>
+        <div class="tl-item"><div class="tl-time">Y10—Y12</div><div class="tl-text">推奨売却タイミング → <strong>手取り+3,200万円</strong>を次の投資へ</div></div>
+      </div>
+    </div>
+    <div class="sim-nav"><button class="sim-btn" onclick="switchSim(3)">← BACK</button><div></div></div>
+  </div>
+</div>
+
+<div class="cta-section">
+  <div class="cta-eyebrow">CONTACT</div>
+  <h2 class="cta-title"><em>06</em>まずは、ご相談ください</h2>
+  <p class="cta-desc">このシミュレーションはAIによる概算です。担当コンサルタントが実際の融資条件・税務状況・市場動向を踏まえた詳細プランをご提案いたします。</p>
+  <button class="cta-btn" onclick="openModal()">面談を予約する</button>
+</div>
+
+<div class="footer">Copyright © MIRARTH HOLDINGS Group. ALL RIGHTS RESERVED. — DEMO</div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>面談予約</h3>
+    <p>担当コンサルタントよりご連絡いたします。<br>※ これはサンプル画面です。実際には送信されません。</p>
+    <label>お名前</label>
+    <input type="text" placeholder="田中 誠一" value="田中 誠一">
+    <label>連絡先（電話 or メール）</label>
+    <input type="text" placeholder="090-1234-5678">
+    <label>ご希望日時</label>
+    <textarea rows="2" placeholder="例：来週の平日午後"></textarea>
+    <div class="modal-btns">
+      <button onclick="closeModal()">キャンセル</button>
+      <button class="primary" onclick="submitModal()">送信する</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+var currentProd=0;
+var cfChartInstance=null;
+function switchSim(n){
+  for(var i=0;i<5;i++){var s=document.getElementById('sim'+i);if(s)s.classList.remove('active');}
+  document.querySelectorAll('.sim-tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('sim'+n).classList.add('active');
+  document.querySelectorAll('.sim-tab')[n].classList.add('active');
+  if(n===3){buildChart();}
+  window.scrollTo({top:document.querySelector('.sim-tabs').offsetTop-20,behavior:'smooth'});
+}
+function switchScenario(n,el){
+  for(var i=0;i<3;i++){var s=document.getElementById('sell'+i);if(s)s.style.display=i===n?'block':'none';}
+  document.querySelectorAll('.sc-tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+}
+function switchProd(n,el){
+  currentProd=n;
+  for(var i=0;i<3;i++){
+    var p=document.getElementById('prod'+i);if(p)p.style.display=i===n?'block':'none';
+    var ca=document.getElementById('cfAfter'+i);if(ca)ca.style.display=i===n?'block':'none';
+  }
+  document.querySelectorAll('.prod-tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+}
+function openModal(){document.getElementById('modal').classList.add('active');}
+function closeModal(){document.getElementById('modal').classList.remove('active');}
+function submitModal(){alert('（デモ画面）面談予約を承りました。\n\n実装版では担当者へメール通知＆顧客DBに記録されます。');closeModal();}
+function buildChart(){
+  var years=['Y1','Y2','Y3','Y4','Y5','Y6','Y7','Y8','Y9','Y10'];
+  var kubun=[38,38,38,10,10,10,-2,-2,-2,-2];
+  var datasets_map={
+    0:{data:[212,212,212,212,212,212,212,212,212,212],label:'一棟マンション',color:'#0A2540'},
+    1:{data:[63,63,63,35,35,35,27,27,27,27],label:'区分4物件（追加購入後）',color:'#5B7A4A'},
+    2:{data:[81,81,81,53,53,53,45,45,45,45],label:'区分3物件（買い替え後）',color:'#2A6496'}
+  };
+  var sel=datasets_map[currentProd];
+  var kc=[],sc=[],ks=0,ss=0;
+  for(var i=0;i<10;i++){ks+=kubun[i];ss+=sel.data[i];kc.push(ks);sc.push(ss);}
+  if(cfChartInstance){cfChartInstance.destroy();}
+  cfChartInstance=new Chart(document.getElementById('cfChart'),{
+    type:'line',
+    data:{labels:years,datasets:[
+      {label:'区分3物件（現状）',data:kc,borderColor:'#9B3A3A',backgroundColor:'rgba(155,58,58,0.05)',borderWidth:2,borderDash:[5,4],pointRadius:3,pointBackgroundColor:'#9B3A3A',tension:0.3,fill:true},
+      {label:sel.label,data:sc,borderColor:sel.color,backgroundColor:sel.color+'10',borderWidth:2,pointRadius:3,pointBackgroundColor:sel.color,tension:0.3,fill:true}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.parsed.y+'万円'}}}},scales:{x:{grid:{display:false},ticks:{font:{size:10,family:'Georgia, serif'},color:'#8B7355'}},y:{grid:{color:'rgba(139,115,85,0.08)'},ticks:{font:{size:10,family:'Georgia, serif'},color:'#8B7355',callback:function(v){return v+'万'}}}}}
+  });
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
